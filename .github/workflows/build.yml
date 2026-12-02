@@ -1,0 +1,41 @@
+name: Build Pywel Companion
+
+on:
+workflow_dispatch:
+push:
+branches: [main]
+paths:
+- "app/**"
+- ".github/workflows/build.yml"
+
+permissions:
+contents: read
+
+jobs:
+build:
+runs-on: ubuntu-latest
+steps:
+- uses: actions/checkout@v4
+with:
+path: project
+
+- uses: actions/checkout@v4  
+    with:  
+      repository: fmctools/apps  
+      ref: main  
+      path: fmc-apps  
+
+  - name: Prepare app  
+    run: |  
+      test -f project/app/Cargo.toml  
+      mkdir -p fmc-apps/apps/pywel-companion  
+      cp -R project/app/. fmc-apps/apps/pywel-companion/  
+
+  - name: Build .wp2app  
+    working-directory: fmc-apps  
+    run: make build APP=pywel-companion  
+
+  - uses: actions/upload-artifact@v4  
+    with:  
+      name: pywel-companion-wp2app  
+      path: fmc-apps/target/pywel-companion.wp2app  
